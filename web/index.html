@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SysPet</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mood-happy">
+  <header>
+    <h1>SysPet: <span id="pet-name">...</span></h1>
+    <p id="greeting">Your computer has feelings.</p>
+    <div class="header-right">
+      <span id="host">host: ?</span>
+      <button id="sound-btn" title="Play a sound when the mood changes">Sound: off</button>
+      <a href="data/report.html" target="_blank">Report (last hour)</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="pet-card">
+      <div class="monitor">
+        <pre id="pet" aria-live="polite">loading...</pre>
+        <div id="mood-label" class="mood-label">...</div>
+      </div>
+      <div class="bubble"><p id="sentence">Waking up...</p><p id="habit" class="habit"></p></div>
+      <p id="stale" class="stale" hidden>No new data for a while. Is the collector running?</p>
+    </section>
+
+    <section class="numbers">
+      <div class="num"><span class="label">CPU</span><span id="n-cpu" class="value">-</span><div class="meter"><div id="m-cpu"></div></div></div>
+      <div class="num"><span class="label">Memory used</span><span id="n-mem" class="value">-</span><div class="meter"><div id="m-mem"></div></div></div>
+      <div class="num"><span class="label">Disk free</span><span id="n-disk" class="value">-</span><div class="meter"><div id="m-disk"></div></div></div>
+      <div class="num"><span class="label">Load (1 min)</span><span id="n-load" class="value">-</span></div>
+      <div class="num"><span class="label">Temperature</span><span id="n-temp" class="value">-</span></div>
+      <div class="num"><span class="label">Network in / out</span><span id="n-net" class="value">-</span></div>
+      <div class="num"><span class="label">Zombies</span><span id="n-zomb" class="value">-</span></div>
+      <div class="num"><span class="label">Last update</span><span id="n-time" class="value small">-</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>The brain predicts (next 30 min)</h2>
+      <p id="prediction">no prediction yet</p>
+    </section>
+
+    <section class="panel">
+      <h2>Last 5 alerts</h2>
+      <ul id="alerts"><li>no alerts yet</li></ul>
+    </section>
+
+    <section class="panel wide">
+      <h2>Recent history <small>(<span class="key cpu">CPU %</span> <span class="key mem">memory %</span>)</small></h2>
+      <canvas id="chart" width="900" height="180"></canvas>
+    </section>
+  </main>
+
+  <script src="creature.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

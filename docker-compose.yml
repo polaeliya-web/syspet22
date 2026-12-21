@@ -1,0 +1,67 @@
+# SysPet: docker compose up --build   then open http://localhost:8080
+#
+# Hardening shared by every service: non-root user, read-only root
+# filesystem, no Linux capabilities, no privilege escalation.
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+  restart: unless-stopped
+  environment: &env
+    CONFIG: /config/syspet.conf
+    DATA: /data
+    TZ: ${TZ:-UTC}
+
+services:
+  collector:                      # the senses
+    build: ./collector
+    <<: *hardening
+    user: "1000:1000"
+    pid: host                     # see the host's processes (zombies)
+    network_mode: host            # see the host's network counters
+    environment:
+      <<: *env
+      ROOT: /host${DISK_PATH:-}   # df on the host's disk (DISK_PATH in .env)
+    volumes:
+      - ./config:/config:ro
+      - /:/host:ro
+      - syspet-data:/data
+
+  guard:                          # the guard dog
+    build: ./guard
+    <<: *hardening
+    user: "1000:1000"
+    group_add: ["4"]              # gid 4 = "adm" on Ubuntu/Debian/Kali: may read auth.log
+    pid: host                     # ps sees the host's processes
+    network_mode: host            # ss sees the host's listening ports
+    environment:
+      <<: *env
+      ROOT: /host
+    volumes:
+      - ./config:/config:ro
+      - /:/host:ro
+      - syspet-data:/data
+    depends_on: [collector]
+
+  brain:                          # prediction + report
+    build: ./brain
+    <<: *hardening
+    user: "1000:1000"
+    network_mode: none            # needs no network at all
+    volumes:
+      - ./config:/config:ro
+      - syspet-data:/data
+    depends_on: [collector]
+
+  web:                            # the face
+    build: ./web
+    <<: *hardening
+    user: "101:101"
+    ports: ["8080:8080"]
+    volumes:
+      - syspet-data:/usr/share/nginx/html/data:ro
+    depends_on: [collector]
+
+volumes:
+  syspet-data:
